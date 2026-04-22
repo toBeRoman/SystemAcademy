@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE SYSTEM — Developer Awakening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="bg-particles" id="particles"></div>
+
+<!-- ============== ROSTER SCREEN (hunter select) ============== -->
+<section id="roster" class="screen">
+  <div class="roster-inner">
+    <div class="roster-head">
+      <div class="intro-symbol"><div class="sigil"></div></div>
+      <h1 class="glitch" data-text="[ HUNTER ROSTER ]">[ HUNTER ROSTER ]</h1>
+      <p class="intro-sub">Select a hunter. Or awaken a new one.</p>
+    </div>
+
+    <div id="rosterGrid" class="roster-grid"></div>
+
+    <div class="roster-actions">
+      <button class="sys-btn primary" id="newHunterBtn">+ NEW HUNTER</button>
+      <button class="sys-btn ghost" id="importHunterBtn">[ IMPORT HUNTER ]</button>
+      <button class="sys-btn ghost" id="mentorBtn">[ MENTOR VIEW ]</button>
+      <button class="sys-btn ghost" id="settingsBtn">[ SYSTEM SETTINGS ]</button>
+    </div>
+    <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;"/>
+
+    <div id="keyWarning" class="key-warning" style="display:none;">
+      ⚠ No API key detected. Dynamic trials disabled — using static question bank.
+      <button class="sys-btn small ghost" id="keyWarnBtn">CONFIGURE KEY</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============== INTRO SCREEN ============== -->
+<section id="intro" class="screen">
+  <div class="intro-inner">
+    <div class="intro-symbol"><div class="sigil"></div></div>
+    <h1 class="glitch" data-text="[ NOTIFICATION ]">[ NOTIFICATION ]</h1>
+    <p class="intro-sub">You have been chosen as a Player.</p>
+    <div class="typewriter" id="introText"></div>
+    <div class="intro-actions">
+      <input id="playerName" type="text" placeholder="ENTER YOUR NAME" maxlength="18" autocomplete="off"/>
+      <button id="acceptBtn" class="sys-btn primary">ACCEPT THE QUEST</button>
+      <button id="declineBtn" class="sys-btn ghost">DECLINE</button>
+      <button id="introBackBtn" class="sys-btn ghost small" style="margin-top:8px;">&laquo; BACK TO ROSTER</button>
+    </div>
+    <p class="warning">※ Refusal is not an option.</p>
+  </div>
+</section>
+
+<!-- ============== HUB ============== -->
+<section id="hub" class="screen">
+  <header class="status-bar">
+    <div class="status-left">
+      <div class="rank-badge" id="rankBadge">E</div>
+      <div>
+        <div class="player-name" id="hubName">PLAYER</div>
+        <div class="player-title" id="hubTitle">The Awakened</div>
+      </div>
+    </div>
+    <div class="status-center">
+      <div class="level-box">
+        <span class="lvl-label">LV</span>
+        <span class="lvl-num" id="hubLevel">1</span>
+      </div>
+      <div class="xp-wrap">
+        <div class="xp-labels">
+          <span>EXP</span>
+          <span id="xpText">0 / 100</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      </div>
+    </div>
+    <div class="status-right">
+      <button class="sys-btn ghost small" id="statsBtn">[ STATUS ]</button>
+      <button class="sys-btn ghost small" id="switchBtn">[ SWITCH ]</button>
+      <button class="sys-btn ghost small" id="hubSettingsBtn">[ ⚙ ]</button>
+    </div>
+  </header>
+
+  <main class="hub-main">
+    <div class="hub-title">
+      <h2 class="glow-text">DUNGEON MAP</h2>
+      <p class="sub-text">
+        Clear each gate to ascend in rank. Knowledge is power.
+        <span id="dynamicBadge" class="dyn-badge">◉ DYNAMIC TRIALS ACTIVE</span>
+        <span id="preloadBadge" class="preload-badge" style="display:none;"><span class="preload-dot"></span><span id="preloadText">PRELOADING NEXT GATE...</span></span>
+      </p>
+    </div>
+
+    <div class="gate-grid" id="gateGrid"></div>
+
+    <div class="side-panels">
+      <div class="panel achievements-panel">
+        <div class="panel-header">
+          <span class="panel-dot"></span>
+          <h3>ACHIEVEMENTS</h3>
+        </div>
+        <div id="achList" class="ach-list"></div>
+      </div>
+
+      <div class="panel stats-panel">
+        <div class="panel-header">
+          <span class="panel-dot"></span>
+          <h3>STATS</h3>
+        </div>
+        <div class="stat-row"><span>STR</span><span id="statStr">10</span></div>
+        <div class="stat-row"><span>INT</span><span id="statInt">10</span></div>
+        <div class="stat-row"><span>PER</span><span id="statPer">10</span></div>
+        <div class="stat-row"><span>AGI</span><span id="statAgi">10</span></div>
+        <div class="stat-row"><span>VIT</span><span id="statVit">10</span></div>
+        <hr/>
+        <div class="stat-row gold"><span>QUESTS CLEARED</span><span id="statCleared">0 / 10</span></div>
+        <div class="stat-row"><span>PERFECT TRIALS</span><span id="statPerfect">0</span></div>
+        <div class="stat-row"><span>FREE-RESPONSE PASS</span><span id="statFR">0</span></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ============== QUEST SCREEN ============== -->
+<section id="quest" class="screen">
+  <div class="quest-window">
+    <div class="quest-head">
+      <button class="sys-btn ghost small" id="backBtn">&laquo; BACK</button>
+      <div class="quest-id" id="questId">QUEST #01</div>
+      <div class="quest-reward" id="questReward">+100 EXP</div>
+    </div>
+
+    <div class="quest-title-box">
+      <h2 id="questTitle">QUEST TITLE</h2>
+      <p id="questSubtitle">Quest description...</p>
+    </div>
+
+    <div class="quest-tabs">
+      <button class="tab active" data-tab="lesson">LESSON</button>
+      <button class="tab" data-tab="trial">TRIAL</button>
+      <button class="tab" data-tab="mission">MISSION</button>
+    </div>
+
+    <div class="tab-content active" id="tab-lesson">
+      <div id="lessonBody" class="lesson-body"></div>
+
+      <div class="tutor-chat" id="tutorChat">
+        <div class="tutor-header">
+          <span class="panel-dot"></span>
+          <h3>SYSTEM TUTOR</h3>
+          <span class="tutor-hint">Ask anything about this topic — the System remembers the lesson.</span>
+        </div>
+        <div class="tutor-messages" id="tutorMessages">
+          <div class="tutor-empty">No questions yet. The System awaits your inquiry, Hunter.</div>
+        </div>
+        <div class="tutor-suggestions" id="tutorSuggestions">
+          <button class="tutor-chip" data-chip="Explain this like I'm 10.">Explain like I'm 10</button>
+          <button class="tutor-chip" data-chip="Give me a concrete real-world example.">Real-world example</button>
+          <button class="tutor-chip" data-chip="What's the single most important insight here?">Key insight</button>
+          <button class="tutor-chip" data-chip="Where do most students get confused on this topic?">Common confusion</button>
+          <button class="tutor-chip" data-chip="Quiz me with one practice question (don't repeat the trial).">Practice me</button>
+        </div>
+        <div class="tutor-input-row">
+          <textarea id="tutorInput" rows="2" placeholder="Ask the System..." maxlength="600"></textarea>
+          <button class="sys-btn primary tutor-send" id="tutorSend">ASK &raquo;</button>
+        </div>
+      </div>
+
+      <button class="sys-btn primary" id="toTrialBtn" style="margin-top:20px;">BEGIN TRIAL &raquo;</button>
+    </div>
+
+    <div class="tab-content" id="tab-trial">
+      <div id="trialLoading" class="trial-loading" style="display:none;">
+        <div class="loading-sigil"><div class="sigil"></div></div>
+        <div class="loading-text">[ THE SYSTEM IS GENERATING YOUR TRIAL ]</div>
+        <div class="loading-sub" id="loadingSub">Calling the grader. Stand by, Hunter.</div>
+      </div>
+      <div id="trialError" class="trial-error" style="display:none;"></div>
+      <div id="trialBody" class="trial-body"></div>
+      <div id="trialControls" class="trial-controls" style="display:none;">
+        <button class="sys-btn ghost small" id="regenBtn">[ REGENERATE TRIAL ]</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-mission">
+      <div id="missionBody" class="mission-body"></div>
+      <button class="sys-btn primary" id="missionDoneBtn">MARK COMPLETE &raquo;</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SYSTEM NOTIFICATION ============== -->
+<div id="sysNotif" class="sys-notif">
+  <div class="sys-notif-inner">
+    <div class="sys-notif-header">
+      <span class="sys-notif-bar"></span>
+      <h3 id="sysNotifTitle">[ NOTIFICATION ]</h3>
+      <span class="sys-notif-bar"></span>
+    </div>
+    <div id="sysNotifBody" class="sys-notif-body"></div>
+    <button class="sys-btn primary" id="sysNotifClose">CONFIRM</button>
+  </div>
+</div>
+
+<!-- ============== STATUS WINDOW ============== -->
+<div id="statusWindow" class="sys-notif">
+  <div class="sys-notif-inner status-modal">
+    <div class="sys-notif-header">
+      <span class="sys-notif-bar"></span>
+      <h3>[ STATUS ]</h3>
+      <span class="sys-notif-bar"></span>
+    </div>
+    <div class="status-modal-body" id="statusBody"></div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="sys-btn ghost" id="exportHunterBtn">EXPORT MY PROGRESS</button>
+      <button class="sys-btn primary" id="statusClose">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============== SETTINGS MODAL ============== -->
+<div id="settingsModal" class="sys-notif">
+  <div class="sys-notif-inner settings-modal">
+    <div class="sys-notif-header">
+      <span class="sys-notif-bar"></span>
+      <h3>[ SYSTEM SETTINGS ]</h3>
+      <span class="sys-notif-bar"></span>
+    </div>
+    <div class="settings-body">
+      <label class="settings-label">CLAUDE API KEY</label>
+      <input type="password" id="apiKeyInput" class="settings-input" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false"/>
+      <div class="settings-warning">
+        <strong>⚠ SECURITY NOTICE</strong>
+        Your key is stored in this browser's localStorage as plain text. Anyone with access to this computer or browser profile can read it.
+        <ul>
+          <li>Do NOT use this app on a shared or public computer.</li>
+          <li>The key is sent only to <code>api.anthropic.com</code>, never to any third party.</li>
+          <li>If you suspect exposure, revoke the key at <code>console.anthropic.com</code> and generate a new one.</li>
+        </ul>
+      </div>
+
+      <label class="settings-label" style="margin-top:18px;">MODEL</label>
+      <select id="modelSelect" class="settings-input">
+        <option value="claude-haiku-4-5-20251001">Haiku 4.5 (fast, cheap — recommended)</option>
+        <option value="claude-sonnet-4-6">Sonnet 4.6 (smarter grading)</option>
+        <option value="claude-opus-4-7">Opus 4.7 (most rigorous, slowest)</option>
+      </select>
+
+      <label class="settings-toggle">
+        <input type="checkbox" id="dynamicToggle" />
+        <span>Use dynamic AI-generated trials (requires key)</span>
+      </label>
+      <p class="settings-hint">When off, trials use the static question bank. Useful offline.</p>
+
+      <div class="settings-test">
+        <button class="sys-btn ghost small" id="testKeyBtn">[ TEST KEY ]</button>
+        <span id="testKeyResult" class="test-result"></span>
+      </div>
+
+      <label class="settings-label" style="margin-top:22px;">SFX</label>
+      <label class="settings-toggle">
+        <input type="checkbox" id="audioMutedToggle" />
+        <span>Mute sound effects</span>
+      </label>
+      <label class="settings-toggle" style="margin-top:6px;">
+        <input type="checkbox" id="audioAmbientToggle" />
+        <span>Ambient dungeon drone (low hum in the background)</span>
+      </label>
+      <div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
+        <label style="font-size:0.85rem; letter-spacing:0.12em; color:var(--muted); min-width:80px;">SFX VOL</label>
+        <input type="range" id="audioVolume" min="0" max="100" value="50" style="flex:1;"/>
+        <span id="volumeValue" style="font-family:'Orbitron',sans-serif; color:var(--cyan); font-size:0.85rem; min-width:40px; text-align:right;">50%</span>
+        <button class="sys-btn ghost small" id="audioTestBtn">TEST</button>
+      </div>
+
+      <label class="settings-label" style="margin-top:22px;">MUSIC</label>
+      <label class="settings-toggle">
+        <input type="checkbox" id="musicMutedToggle" />
+        <span>Mute Solo Leveling soundtrack</span>
+      </label>
+      <p class="settings-hint">Opening theme plays on the roster. Season 2 theme loops in the hub. Dark Aria plays on quest-clears and level-ups.</p>
+      <div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
+        <label style="font-size:0.85rem; letter-spacing:0.12em; color:var(--muted); min-width:80px;">MUSIC VOL</label>
+        <input type="range" id="musicVolume" min="0" max="100" value="35" style="flex:1;"/>
+        <span id="musicVolumeValue" style="font-family:'Orbitron',sans-serif; color:var(--cyan); font-size:0.85rem; min-width:40px; text-align:right;">35%</span>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="sys-btn ghost" id="settingsClose">CLOSE</button>
+      <button class="sys-btn primary" id="settingsSave">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============== MENTOR VIEW MODAL ============== -->
+<div id="mentorModal" class="sys-notif">
+  <div class="sys-notif-inner mentor-modal">
+    <div class="sys-notif-header">
+      <span class="sys-notif-bar"></span>
+      <h3 id="mentorHeaderTitle">[ MENTOR VIEW — HUNTER ROSTER ]</h3>
+      <span class="sys-notif-bar"></span>
+    </div>
+
+    <div class="mentor-body" id="mentorList">
+      <table class="mentor-table">
+        <thead>
+          <tr>
+            <th>HUNTER</th>
+            <th>RANK</th>
+            <th>LV</th>
+            <th>CLEARED</th>
+            <th>PERFECT</th>
+            <th>FR PASS</th>
+            <th>REPORTED</th>
+            <th>LAST ACTIVE</th>
+          </tr>
+        </thead>
+        <tbody id="mentorTbody"></tbody>
+      </table>
+      <p class="settings-hint" style="margin-top:14px;">Click any row to drill into that hunter's free-response log and reported questions.</p>
+    </div>
+
+    <div class="mentor-body" id="mentorDetail" style="display:none;"></div>
+
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="sys-btn ghost" id="mentorBackBtn" style="display:none;">&laquo; BACK TO ROSTER</button>
+      <button class="sys-btn ghost" id="mentorExportBtn">EXPORT JSON</button>
+      <button class="sys-btn primary" id="mentorClose">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script src="content.js"></script>
+<script src="sfx.js"></script>
+<script src="music.js"></script>
+<script src="api.js"></script>
+<script src="core.js"></script>
+<script src="player.js"></script>
+<script src="trial.js"></script>
+<script src="chat.js"></script>
+<script src="hub.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
