@@ -1,4 +1,4 @@
-# THE SYSTEM — Developer Awakening
+# THE SYSTEM — Developer Awakening!
 
 A Solo-Leveling-themed gamified learning tool for software engineering interns. Built to teach the *AI-Augmented Developer Internship* curriculum (Beens platform) by turning each day of the program into a dungeon gate.
 
